@@ -272,26 +272,59 @@ if option == "Overall Analysis":
 
     if st.session_state.show_overall:
         load_overall_analysis()
-    st.markdown("---")
-    funding_type_analysis(df)
 
-    st.markdown("city wise funding")
-    city_wise_funding(df)
+        st.markdown("funding type analysis")
+        funding_type_analysis(df)
 
-    st.markdown("top startups analysis")
-    top_startups_analysis(df)
+        st.markdown("city wise funding")
+        city_wise_funding(df)
 
-    st.markdown("top investors analysis")
-    top_investors(df)
+        st.markdown("top startups analysis")
+        top_startups_analysis(df)
 
-    st.markdown("funding heatmap")
-    funding_heatmap(df)
+        st.markdown("top investors analysis")
+        top_investors(df)
+
+        st.markdown("funding heatmap")
+        funding_heatmap(df)
+        
+    else:
+        st.info("👈 Click **'Show Overall Analysis'** on the sidebar to view the full analytics.")
 
 
 
-elif option=="StartUP":
-    st.sidebar.selectbox("select startup",sorted(df['startup'].unique().tolist()))
-    btn1=st.sidebar.button("find startup")
+elif option == "StartUP":
+    selected_startup = st.sidebar.selectbox("Select Startup", sorted(df['startup'].unique().tolist()))
+
+    if "show_startup" not in st.session_state:
+        st.session_state.show_startup = False
+
+    if st.sidebar.button("Find Startup"):
+        st.session_state.show_startup = True
+
+    if st.session_state.show_startup:
+        st.title(f"Startup Analysis: {selected_startup}")
+        
+        startup_df = df[df['startup'] == selected_startup].sort_values('date', ascending=False)
+        
+        st.subheader("Startup Details")
+        st.dataframe(startup_df[['date','vertical','subvertical ','city','round','investors','amount']])
+        
+        st.subheader("Funding Over Time")
+        fig, ax = plt.subplots()
+        ax.plot(startup_df['date'], startup_df['amount'])
+        ax.set_xlabel("Date")
+        ax.set_ylabel("Amount (Cr)")
+        plt.xticks(rotation=45)
+        st.pyplot(fig)
+        
+        st.subheader("Funding by Round")
+        round_series = startup_df.groupby('round')['amount'].sum()
+        fig1, ax1 = plt.subplots()
+        ax1.bar(round_series.index, round_series.values)
+        plt.xticks(rotation=45)
+        st.pyplot(fig1)
+
 
 else:
     selected_investor=st.sidebar.selectbox("select investors",sorted(set(df['investors'].str.split(",").sum())))
